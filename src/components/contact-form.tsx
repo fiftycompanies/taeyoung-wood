@@ -45,7 +45,7 @@ export function ContactForm() {
       });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {
-        setStatus({ kind: "error", message: json.error ?? "접수에 실패했습니다." });
+        setStatus({ kind: "error", message: (typeof json?.error === "string" && json.error) || "접수에 실패했습니다." });
         return;
       }
       setStatus({ kind: "ok" });

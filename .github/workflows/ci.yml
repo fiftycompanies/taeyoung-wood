@@ -35,6 +35,9 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: 문의 폼 오류 표시 가드
+        run: node --test scripts/form-error-guard.test.mjs
+
       - name: 문의 입구 가드
         run: node --test scripts/inquiry-intake-guard.test.mjs
 

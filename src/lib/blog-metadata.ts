@@ -7,8 +7,8 @@ type MetadataPost = {
   image?: string | null;
 };
 
-export function blogMetadata(post: MetadataPost, siteUrl: string): Metadata {
-  const url = `${siteUrl}/blog/${encodeURIComponent(post.slug)}`;
+export function blogMetadata(post: MetadataPost, siteUrl: string, basePath: "/blog" | "/magazine" = "/blog"): Metadata {
+  const url = `${siteUrl}${basePath}/${encodeURIComponent(post.slug)}`;
   return {
     title: post.title,
     description: post.excerpt ?? undefined,

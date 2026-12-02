@@ -54,7 +54,22 @@ export type BlogPostRaw = {
   index_coverage_state?: string | null;
   /** 한 번이라도 검색에 있었음을 관측한 시각 — **래치**(DB 트리거가 채우고 절대 안 지운다). */
   index_seen_at?: string | null;
+  /** 구역 — `section: 'magazine'` 이면 매거진 글(계약 밖 무상 글, 2026-12-02). 비어 있으면 블로그. */
+  metadata?: { section?: string } | null;
 };
+
+/** 글 구역(2026-12-02 매거진 신설). 같은 글이 두 주소에 뜨지 않게 목록·상세·사이트맵이 모두 이 값으로 가른다. */
+export type PostSection = "blog" | "magazine";
+export const SECTION_PATH: Record<PostSection, string> = { blog: "/blog", magazine: "/magazine" };
+
+function sectionOf(row: BlogPostRaw): PostSection {
+  return row.metadata?.section === "magazine" ? "magazine" : "blog";
+}
+
+/** PostgREST 조건 — 매거진은 표식이 있는 글, 블로그는 표식이 없는 글. */
+function sectionFilter(section: PostSection): string {
+  return section === "magazine" ? "&metadata->>section=eq.magazine" : "&metadata->>section=is.null";
+}
 
 /** 노출 판정 결과 — 라우트가 robots 메타·보관 안내 배너를 결정하는 데 쓴다 */
 export type BlogVisibility = {
@@ -81,6 +96,9 @@ export type BlogPost = {
   images: BlogImage[] | null;
   published_at: string | null;
   created_at: string;
+  /** 화면에 보이는 날짜 — 매거진은 글감 기준 날짜(generated_at), 블로그는 공개일. 사이트맵·검색엔진은 실제 공개일. */
+  display_date: string;
+  section: PostSection;
   visibility: BlogVisibility;
 };
 
@@ -262,12 +280,14 @@ function normalize(row: BlogPostRaw, visibility: BlogVisibility): BlogPost {
     published_at: row.published_at,
     // 정렬/표시용 fallback: published_at → generated_at
     created_at: row.published_at ?? row.generated_at ?? new Date().toISOString(),
+    display_date: (sectionOf(row) === "magazine" ? row.generated_at ?? row.published_at : row.published_at ?? row.generated_at) ?? new Date().toISOString(),
+    section: sectionOf(row),
     visibility,
   };
 }
 
 const SELECT_COLS =
-  "id,slug,title,content,meta_description,images,published_at,generated_at";
+  "id,slug,title,content,meta_description,images,published_at,generated_at,metadata";
 /** 상세는 노출 판정에 필요한 상태 컬럼까지 읽는다 */
 const SELECT_COLS_DETAIL = `${SELECT_COLS},status,audit_status,quality_score,indexed_google,indexed_naver,index_coverage_state,index_seen_at`;
 
@@ -285,7 +305,7 @@ const SELECT_COLS_DETAIL = `${SELECT_COLS},status,audit_status,quality_score,ind
  */
 const LIST_LIMIT = 100;
 
-export async function listBlogPosts(): Promise<BlogPost[]> {
+export async function listBlogPosts(section: PostSection = "blog"): Promise<BlogPost[]> {
   if (!configured()) {
     console.warn(`[blog] ${NO_CONFIG_REASON} 빈 목록을 반환합니다.`);
     return [];
@@ -299,7 +319,9 @@ export async function listBlogPosts(): Promise<BlogPost[]> {
       `blog_posts?select=${SELECT_COLS_DETAIL}` +
         `&site_id=eq.${SITE_ID}` +
         `&status=eq.published` +
-        `&order=published_at.desc.nullslast,generated_at.desc` +
+        sectionFilter(section) +
+        // 매거진은 보이는 날짜(generated_at) 순 — 공개일은 한날에 몰려 있다.
+        (section === "magazine" ? `&order=generated_at.desc` : `&order=published_at.desc.nullslast,generated_at.desc`) +
         `&limit=${LIST_LIMIT}`,
     );
     return rows
@@ -365,7 +387,7 @@ type SlugRow = Pick<BlogPostRaw, "slug" | "published_at" | "status" | "audit_sta
   sitemap_lastmod?: string | null;
 };
 
-export async function getBlogSlugs(): Promise<{ slug: string; updated: string | null }[]> {
+export async function getBlogSlugs(section: PostSection = "blog"): Promise<{ slug: string; updated: string | null }[]> {
   if (!configured()) {
     console.warn(`[blog] ${NO_CONFIG_REASON} 빈 slug 목록을 반환합니다.`);
     return [];
@@ -383,6 +405,7 @@ export async function getBlogSlugs(): Promise<{ slug: string; updated: string | 
         `blog_posts?select=slug,published_at,sitemap_lastmod,status,audit_status,quality_score,indexed_google,indexed_naver,index_coverage_state,index_seen_at` +
           `&site_id=eq.${SITE_ID}` +
           `&status=eq.published` +
+          sectionFilter(section) +
           `&order=published_at.desc.nullslast,generated_at.desc,id.asc` +
           `&limit=${SLUG_PAGE_SIZE}` +
           `&offset=${offset}`,

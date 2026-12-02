@@ -68,6 +68,7 @@ export const OG_IMAGE = "/images/hero.jpg";
 export const STATIC_ROUTES = [
   "/",
   "/blog",
+  "/magazine",
   "/calculator",
   "/guide",
   "/contact",

@@ -30,6 +30,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.5,
     }));
+    // 매거진(2026-12-02) — 글 주소는 /magazine 하나만. lastmod 는 실제 공개일(보이는 날짜 아님).
+    const mag = await getBlogSlugs("magazine");
+    blogEntries = blogEntries.concat(mag.map((s) => ({
+      url: `${SITE_URL}/magazine/${encodeURIComponent(s.slug)}`,
+      lastModified: s.updated ? new Date(s.updated) : now,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    })));
   } catch {
     blogEntries = [];
   }

@@ -50,6 +50,7 @@ export function SiteFooter() {
           <Link href="/#regions" className="gpf__link">서비스 지역</Link>
           <Link href="/guide" className="gpf__link">시공백과</Link>
           <Link href="/blog" className="gpf__link">블로그</Link>
+          <Link href="/magazine" className="gpf__link">매거진</Link>
           <a href="https://blog.naver.com/woodty" target="_blank" rel="noopener noreferrer" className="gpf__link">네이버 블로그 ↗</a>
           <Link href="/contact" className="gpf__link">상담문의</Link>
           <Link href="/#faq" className="gpf__link">FAQ</Link>

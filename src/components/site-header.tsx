@@ -1,18 +1,51 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-const NAV = [
+type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
+
+// ★메뉴 칸 수는 8 그대로 — 900px 데스크톱에서 남는 폭이 61px 뿐이라 칸을 늘리면 넘친다(2026-12-02 실측).
+//   그래서 「블로그」 칸을 「블로그·매거진」 펼침 메뉴로 바꿨다(kk 결정).
+const NAV: NavItem[] = [
   { label: "서비스", href: "/#services" },
   { label: "작업과정", href: "/#process" },
   { label: "시공사례", href: "/#cases" },
   { label: "견적문의", href: "/calculator" },
-  { label: "블로그", href: "/blog" },
+  { label: "블로그·매거진", href: "/blog", children: [{ label: "블로그", href: "/blog" }, { label: "매거진", href: "/magazine" }] },
   { label: "문의", href: "/contact" },
   { label: "FAQ", href: "/#faq" },
   { label: "서비스지역", href: "/#regions" },
 ];
+
+/** 펼침 메뉴 — 눌러서 열고(터치 기기 대응), Esc·바깥 누름으로 닫는다. 마우스 올림 전용이 아니다. */
+function NavGroup({ item }: { item: NavItem }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent | TouchEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("touchstart", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("touchstart", onDown); document.removeEventListener("keydown", onKey); };
+  }, [open]);
+  return (
+    <div className="gph__group" ref={ref}>
+      <button type="button" className="gph__link gph__group-btn" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        {item.label} <span aria-hidden>▾</span>
+      </button>
+      {open ? (
+        <div className="gph__group-menu" role="menu">
+          {item.children!.map((c) => (
+            <Link key={c.href} href={c.href} role="menuitem" className="gph__group-item" onClick={() => setOpen(false)}>{c.label}</Link>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 const PHONE = ["050", "7458", "4929"].join("-");
 const PHONE_TEL = ["050", "7458", "4929"].join("");
@@ -49,11 +82,15 @@ export function SiteHeader() {
             <span className="gph__logo-text">태영목공</span>
           </Link>
           <nav className="gph__nav" aria-label="주 메뉴">
-            {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="gph__link">
-                {n.label}
-              </Link>
-            ))}
+            {NAV.map((n) =>
+              n.children ? (
+                <NavGroup key={n.label} item={n} />
+              ) : (
+                <Link key={n.href} href={n.href} className="gph__link">
+                  {n.label}
+                </Link>
+              ),
+            )}
             <a href={`tel:${PHONE_TEL}`} className="gph__cta gph__cta-desktop">
               <PhoneIcon /> 즉시상담
             </a>
@@ -102,7 +139,7 @@ export function SiteHeader() {
           </button>
         </div>
         <div className="gph__mobile-links">
-          {NAV.map((n) => (
+          {NAV.flatMap((n) => n.children ?? [n]).map((n) => (
             <Link key={n.href} href={n.href} className="gph__mobile-link" onClick={() => setOpen(false)}>
               {n.label}
             </Link>

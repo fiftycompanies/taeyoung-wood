@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getBlogPostBySlug, cleanBlogContent } from "@/lib/blog";
 import { BLOG_POSTS as STATIC_POSTS } from "@/lib/blog-data";
 import { blogMetadata } from "@/lib/blog-metadata";
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const supa = await getBlogPostBySlug(decoded);
   if (supa) {
     return {
-      ...blogMetadata({ slug: supa.slug, title: supa.title, excerpt: supa.excerpt, image: supa.thumbnail_url }, SITE_URL),
+      ...blogMetadata({ slug: supa.slug, title: supa.title, excerpt: supa.excerpt, image: supa.thumbnail_url }, SITE_URL, supa.section === "magazine" ? "/magazine" : "/blog"),
       ...(supa.visibility.index
         ? {}
         : { robots: { index: false, follow: supa.visibility.follow } }),
@@ -53,6 +53,8 @@ export default async function BlogPostPage({ params }: Props) {
   const decoded = decodeURIComponent(slug);
 
   const supa = await getBlogPostBySlug(decoded);
+  // 매거진 글은 /magazine 주소 하나만 — 같은 글이 두 주소에 뜨지 않게 영구 이동(2026-12-02).
+  if (supa?.section === "magazine") permanentRedirect(`/magazine/${encodeURIComponent(supa.slug)}`);
 
   // 1순위: Supabase 발행/보관글 → 실 콘텐츠 렌더(dangerouslySetInnerHTML + prose)
   if (supa) {

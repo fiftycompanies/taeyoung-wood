@@ -58,6 +58,7 @@ A. 하지 않습니다. 벽·천장 목공/단열에 집중합니다.
 - 견적 문의: ${SITE_URL}/calculator
 - 시공백과(가이드): ${SITE_URL}/guide
 - 블로그: ${SITE_URL}/blog
+- 매거진(목공·단열 정보): ${SITE_URL}/magazine
 - 상담 신청: ${SITE_URL}/contact
 - 개인정보처리방침: ${SITE_URL}/privacy
 - 이용약관: ${SITE_URL}/terms

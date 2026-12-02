@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MAG } from "@/components/section-switch";
 import { notFound } from "next/navigation";
 import { getBlogPostBySlug, cleanBlogContent } from "@/lib/blog";
 import { blogMetadata } from "@/lib/blog-metadata";
@@ -45,10 +46,10 @@ export default async function MagazinePostPage({ params }: Props) {
 
   return (
     <article>
-      <section style={{ padding: "140px 24px 40px", background: "linear-gradient(135deg, #1B5BD8, #0f3a99)", color: "#fff" }}>
+      <section style={{ padding: "140px 24px 40px", background: `linear-gradient(135deg, ${MAG.dark}, ${MAG.mid})`, color: "#fff" }}>
         <div style={{ maxWidth: 780, margin: "0 auto" }}>
           <Link href="/magazine" style={{ color: "rgba(255,255,255,0.8)", fontSize: 14, textDecoration: "none" }}>← 매거진 목록으로</Link>
-          <p style={{ marginTop: 20, fontSize: 12, fontWeight: 800, letterSpacing: "0.1em", opacity: 0.9 }}>{post.visibility.archived ? "보관" : "매거진"}</p>
+          <p style={{ marginTop: 20, fontSize: 12, fontWeight: 800, letterSpacing: "0.1em", opacity: 0.9 }}>{post.visibility.archived ? "보관" : "매거진 · 목공 정보"}</p>
           <h1 style={{ marginTop: 12, fontSize: 32, fontWeight: 800, lineHeight: 1.3 }}>{post.title}</h1>
           <div style={{ marginTop: 16, fontSize: 13, opacity: 0.8 }}>{fmtDate(post.display_date)}</div>
         </div>

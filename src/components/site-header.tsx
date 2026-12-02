@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
+type NavItem = { label: string; href: string; children?: { label: string; href: string; desc: string }[] };
 
 // ★메뉴 칸 수는 8 그대로 — 900px 데스크톱에서 남는 폭이 61px 뿐이라 칸을 늘리면 넘친다(2026-12-02 실측).
 //   그래서 「블로그」 칸을 「블로그·매거진」 펼침 메뉴로 바꿨다(kk 결정).
@@ -12,7 +12,7 @@ const NAV: NavItem[] = [
   { label: "작업과정", href: "/#process" },
   { label: "시공사례", href: "/#cases" },
   { label: "견적문의", href: "/calculator" },
-  { label: "블로그·매거진", href: "/blog", children: [{ label: "블로그", href: "/blog" }, { label: "매거진", href: "/magazine" }] },
+  { label: "블로그·매거진", href: "/blog", children: [{ label: "블로그", href: "/blog", desc: "직접 시공한 현장 기록" }, { label: "매거진", href: "/magazine", desc: "시공 전에 알아둘 목공 정보" }] },
   { label: "문의", href: "/contact" },
   { label: "FAQ", href: "/#faq" },
   { label: "서비스지역", href: "/#regions" },
@@ -39,7 +39,10 @@ function NavGroup({ item }: { item: NavItem }) {
       {open ? (
         <div className="gph__group-menu" role="menu">
           {item.children!.map((c) => (
-            <Link key={c.href} href={c.href} role="menuitem" className="gph__group-item" onClick={() => setOpen(false)}>{c.label}</Link>
+            <Link key={c.href} href={c.href} role="menuitem" className="gph__group-item" onClick={() => setOpen(false)}>
+              <span style={{ display: "block", fontWeight: 700 }}>{c.label}</span>
+              <span style={{ display: "block", fontSize: 12, opacity: 0.6, marginTop: 2 }}>{c.desc}</span>
+            </Link>
           ))}
         </div>
       ) : null}
@@ -139,9 +142,10 @@ export function SiteHeader() {
           </button>
         </div>
         <div className="gph__mobile-links">
-          {NAV.flatMap((n) => n.children ?? [n]).map((n) => (
+          {NAV.flatMap((n): { label: string; href: string; desc?: string }[] => n.children ?? [n]).map((n) => (
             <Link key={n.href} href={n.href} className="gph__mobile-link" onClick={() => setOpen(false)}>
               {n.label}
+              {n.desc ? <span style={{ marginLeft: 8, fontSize: 13, opacity: 0.6 }}>{n.desc}</span> : null}
             </Link>
           ))}
         </div>

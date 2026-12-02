@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listBlogPosts } from "@/lib/blog";
+import { SectionSwitch } from "@/components/section-switch";
 import { BLOG_POSTS as STATIC_POSTS } from "@/lib/blog-data";
 
 export const metadata: Metadata = {
@@ -39,6 +40,7 @@ export default async function BlogListPage() {
 
       <section className="gp-section">
         <div className="gp-inner">
+          <SectionSwitch current="blog" />
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 20 }}>
             {useSupa
               ? supaPosts.map((p) => (

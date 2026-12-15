@@ -29,6 +29,7 @@ const SUPABASE_ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const SITE_ID = process.env.NEXT_PUBLIC_SITE_ID;
 
 /** images 컬럼은 jsonb 배열(객체 배열) — 첫 요소의 url 을 썸네일로 사용 */
+import { ctaTarget, withBlogCta, type CtaRow } from "./blog-cta";
 import { isMarkdownContent, markdownToHtml, fillImgPlaceholders, sanitizeInlineMarkdown } from "@/lib/blog-markdown";
 
 type BlogImage = { url?: string; alt?: string } | string;
@@ -363,7 +364,12 @@ export async function getBlogPostBySlug(
     );
     if (!rows[0]) return null;
     const visibility = computeVisibility(rows[0]);
-    return visibility ? normalize(rows[0], visibility) : null;
+    if (!visibility) return null;
+    const post = normalize(rows[0], visibility);
+    // 보관·준비 중 글에는 버튼을 안 넣는다. 사이트 정보를 못 읽으면 버튼 없이 글만 그린다.
+    if (visibility.archived || visibility.bodyHidden) return post;
+    const site = await rest<CtaRow[]>(`sites?select=phone,cta_phone,reservation_url&id=eq.${SITE_ID}&limit=1`).catch(() => []);
+    return { ...post, content: withBlogCta(post.content, ctaTarget(site[0])) };
   } catch (err) {
     console.error("[blog] detail failed", err);
     return null;
